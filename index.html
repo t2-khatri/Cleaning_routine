@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>House Cleaning Rotation - Secure Login</title>
+<style>
+    :root {
+        --primary-color: #2c7be5;
+        --secondary-color: #6c757d;
+        --success-color: #00a65a;
+        --danger-color: #e74c3c;
+        --warning-color: #f39c12;
+        --light-color: #f8f9fa;
+        --dark-color: #343a40;
+        --border-radius: 10px;
+        --box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    }
+    
+    body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        margin: 0;
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+    
+    .container {
+        max-width: 800px;
+        width: 100%;
+        margin: 20px auto;
+    }
+    
+    header {
+        text-align: center;
+        margin-bottom: 30px;
+        color: white;
+    }
+    
+    header h1 {
+        font-size: 2.5rem;
+        margin-bottom: 10px;
+        text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+    }
+    
+    header .subtitle {
+        font-size: 1.2rem;
+        opacity: 0.9;
+    }
+    
+    /* Login Modal Styles */
+    .login-modal {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.8);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        z-index: 1000;
+    }
+    
+    .login-card {
+        background: white;
+        border-radius: var(--border-radius);
+        padding: 30px;
+        width: 90%;
+        max-width: 400px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    }
+    
+    .login-card h2 {
+        text-align: center;
+        color: var(--dark-color);
+        margin-bottom: 20px;
+    }
+    
+    .login-form {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+    }
+    
+    .form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+    }
+    
+    .form-group label {
+        font-weight: 600;
+        color: var(--dark-color);
+    }
+    
+    .form-group select,
+    .form-group input {
+        padding: 12px 15px;
+        border: 2px solid #ddd;
+        border-radius: 5px;
+        font-size: 1rem;
+        transition: border-color 0.3s ease;
+    }
+    
+    .form-group select:focus,
+    .form-group input:focus {
+        border-color: var(--primary-color);
+        outline: none;
+    }
+    
+    .pin-input {
+        letter-spacing: 8px;
+        font-size: 1.2rem;
+        text-align: center;
+    }
+    
+    .login-btn {
+        background: var(--primary-color);
+        color: white;
+        border: none;
+        padding: 14px;
+        border-radius: 5px;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.3s ease;
+        margin-top: 10px;
+    }
+    
+    .login-btn:hover {
+        background: #1c6bd6;
+    }
+    
+    .logout-btn {
+        background: var(--danger-color);
+        color: white;
+        border: none;
+        padding: 8px 20px;
+        border-radius: 5px;
+        cursor: pointer;
+        font-size: 0.9rem;
+        position: absolute;
+        top: 20px;
+        right: 20px;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+    
+    .logout-btn:hover {
+        background: #c0392b;
+    }
+    
+    .current-user {
+        background: rgba(255, 255, 255, 0.2);
+        color: white;
+        padding: 8px 15px;
+        border-radius: 20px;
+        font-size: 0.9rem;
+        position: absolute;
+        top: 20px;
+        right: 120px;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+    
+    /* Card Styles */
+    .card {
+        background: white;
+        border-radius: var(--border-radius);
+        padding: 25px;
+        margin-bottom: 20px;
+        box-shadow: var(--box-shadow);
+        transition: transform 0.3s ease;
+        position: relative;
+    }
+    
+    .card:hover {
+        transform: translateY(-5px);
+    }
+    
+    .schedule-card {
+        border-top: 5px solid var(--primary-color);
+    }
+    
+    .upload-card {
+        border-top: 5px solid var(--success-color);
+    }
+    
+    .history-card {
+        border-top: 5px solid var(--secondary-color);
+    }
+    
+    .login-required {
+        text-align: center;
+        padding: 40px 20px;
+        color: var(--secondary-color);
+    }
+    
+    .login-required button {
+        background: var(--primary-color);
+        color: white;
+        border: none;
+        padding: 12px 25px;
+        border-radius: 5px;
+        font-size: 1rem;
+        cursor: pointer;
+        margin-top: 15px;
+    }
+    
+    .cleaner-display {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin: 25px 0;
+        padding: 20px;
+        background: var(--light-color);
+        border-radius: var(--border-radius);
+    }
+    
+    .today, .tomorrow {
+        text-align: center;
+        flex: 1;
+    }
+    
+    .today {
+        border-right: 2px dashed #dee2e6;
+    }
+    
+    .label {
+        font-size: 0.9rem;
+        color: var(--secondary-color);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-bottom: 10px;
+    }
+    
+    .name {
+        font-size: 1.8rem;
+        font-weight: bold;
+        color: var(--dark-color);
+        margin: 10px 0;
+    }
+    
+    .highlight-today {
+        color: var(--primary-color);
+        background: rgba(44, 123, 229, 0.1);
+        padding: 5px 15px;
+        border-radius: 20px;
+        display: inline-block;
+        margin-top: 5px;
+        font-size: 0.9rem;
+    }
+    
+    .highlight-tomorrow {
+        color: var(--secondary-color);
+        background: rgba(108, 117, 125, 0.1);
+        padding: 5px 15px;
+        border-radius: 20px;
+        display: inline-block;
+        margin-top: 5px;
+        font-size: 0.9rem;
+    }
+    
+    .upload-area {
+        text-align: center;
+        padding: 20px;
+        border: 3px dashed #dee2e6;
+        border-radius: var(--border-radius);
+        margin: 20px 0;
+        background: #f8f9fa;
+        transition: all 0.3s ease;
+    }
+    
+    .upload-area.dragover {
+        border-color: var(--primary-color);
+        background: rgba(44, 123, 229, 0.05);
+    }
+    
+    .upload-btn {
+        background: var(--primary-color);
+        color: white;
+        border: none;
+        padding: 12px 30px;
+        border-radius: 50px;
+        font-size: 1rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: inline-block;
+        margin: 10px;
+    }
+    
+    .upload-btn:hover {
+        background: #1c6bd6;
+        transform: scale(1.05);
+    }
+    
+    .upload-btn:disabled {
+        background: #cccccc;
+        cursor: not-allowed;
+    }
+    
+    .photo-preview {
+        max-width: 100%;
+        max-height: 300px;
+        margin: 20px auto;
+        border-radius: var(--border-radius);
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    
+    .status-message {
+        padding: 15px;
+        border-radius: var(--border-radius);
+        margin: 15px 0;
+        text-align: center;
+        font-weight: bold;
+    }
+    
+    .success {
+        background-color: rgba(0, 166, 90, 0.1);
+        color: var(--success-color);
+        border-left: 4px solid var(--success-color);
+    }
+    
+    .warning {
+        background-color: rgba(247, 183, 49, 0.1);
+        color: #f7b731;
+        border-left: 4px solid #f7b731;
+    }
+    
+    .history-list {
+        list-style: none;
+        padding: 0;
+        margin: 20px 0;
+    }
+    
+    .history-item {
+        padding: 15px;
+        border-bottom: 1px solid #eee;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    
+    .history-item:last-child {
+        border-bottom: none;
+    }
+    
+    .history-date {
+        font-weight: bold;
+        color: var(--dark-color);
+    }
+    
+    .history-cleaner {
+        color: var(--primary-color);
+    }
+    
+    .history-status {
+        padding: 5px 10px;
+        border-radius: 15px;
+        font-size: 0.85rem;
+    }
+    
+    .status-completed {
+        background: rgba(0, 166, 90, 0.1);
+        color: var(--success-color);
+    }
+    
+    .status-pending {
+        background: rgba(247, 183, 49, 0.1);
+        color: #f7b731;
+    }
+    
+    .clear-history-btn {
+        background: var(--danger-color);
+        color: white;
+        border: none;
+        padding: 8px 20px;
+        border-radius: 5px;
+        cursor: pointer;
+        font-size: 0.9rem;
+        margin-top: 15px;
+        float: right;
+    }
+    
+    .clear-history-btn:hover {
+        background: #c0392b;
+    }
+    
+    footer {
+        text-align: center;
+        color: rgba(255, 255, 255, 0.7);
+        margin-top: 40px;
+        font-size: 0.9rem;
+        padding: 20px;
+    }
+    
+    @media (max-width: 600px) {
+        .cleaner-display {
+            flex-direction: column;
+        }
+        
+        .today {
+            border-right: none;
+            border-bottom: 2px dashed #dee2e6;
+            padding-bottom: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .name {
+            font-size: 1.5rem;
+        }
+        
+        .current-user {
+            position: static;
+            margin-top: 10px;
+            text-align: center;
+        }
+        
+        .logout-btn {
+            position: static;
+            margin-top: 10px;
+            width: 100%;
+        }
+    }
+</style>
+</head>
+<body>
+    <!-- Login Modal -->
+    <div id="loginModal" class="login-modal" style="display: none;">
+        <div class="login-card">
+            <h2>🔐 Login to Upload Photos</h2>
+            <div class="login-form">
+                <div class="form-group">
+                    <label for="userSelect">Select Your Name:</label>
+                    <select id="userSelect">
+                        <option value="">-- Choose your name --</option>
+                        <!-- Options will be populated by JavaScript -->
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="pinInput">Enter Your PIN:</label>
+                    <input type="password" id="pinInput" class="pin-input" maxlength="4" placeholder="••••">
+                </div>
+                <div id="loginError" style="color: var(--danger-color); text-align: center; font-size: 0.9rem; display: none;">
+                    ❌ Incorrect PIN or user selection
+                </div>
+                <button type="button" class="login-btn" onclick="login()">Login</button>
+                <p style="text-align: center; color: #666; font-size: 0.9rem; margin-top: 15px;">
+                    Note: You can view schedule and photos without login.<br>
+                    Only today's cleaner can upload photos.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <header>
+            <h1>🏠 House Cleaning Schedule</h1>
+            <div class="subtitle">Secure Login • Photo Upload • UK Timezone</div>
+            
+            <div id="userInfo" style="display: none;">
+                <div class="current-user" id="currentUserDisplay">
+                    👤 Logged in as: <span id="loggedInUserName"></span>
+                </div>
+                <button class="logout-btn" onclick="logout()">
+                    <span>🚪 Logout</span>
+                </button>
+            </div>
+        </header>
+        
+        <div class="card schedule-card">
+            <h2>📅 Today's Schedule</h2>
+            <div class="cleaner-display">
+                <div class="today">
+                    <div class="label">Today's Cleaner</div>
+                    <div class="name" id="todayCleaner"></div>
+                    <div class="highlight-today">Active Now</div>
+                </div>
+                <div class="tomorrow">
+                    <div class="label">Tomorrow's Cleaner</div>
+                    <div class="name" id="tomorrowCleaner"></div>
+                    <div class="highlight-tomorrow">On Deck</div>
+                </div>
+            </div>
+            <div id="scheduleInfo" class="status-message warning">
+                <!-- Status message appears here -->
+            </div>
+        </div>
+        
+        <div class="card upload-card">
+            <h2>📸 Upload Cleaning Proof</h2>
+            <div id="uploadSection">
+                <!-- Content will be loaded based on login status -->
+            </div>
+        </div>
+        
+        <div class="card history-card">
+            <h2>📋 Cleaning History (Last 7 Days)</h2>
+            <ul id="historyList" class="history-list">
+                <!-- History items will be populated here -->
+            </ul>
+            <button class="clear-history-btn" onclick="clearAllPhotos()">Clear All Photos</button>
+            <div style="clear: both;"></div>
+        </div>
+        
+        <footer>
+            <p>Rotation starts from January 1, 2024 • Uses Europe/London timezone</p>
+            <p>Data is stored locally in your browser • Photos auto-delete after 7 days</p>
+            <p><button onclick="showLoginModal()" style="background: transparent; border: 1px solid rgba(255,255,255,0.5); color: white; padding: 8px 15px; border-radius: 5px; cursor: pointer; margin-top: 10px;">
+                🔐 Login/Change User
+            </button></p>
+        </footer>
+    </div>
+
+<script>
+// Configuration with PINs for each person
+const people = [
+    { id: 1, name: "Sanjaya Thapa", pin: "1111" },
+    { id: 2, name: "Samrat Thakuri", pin: "2222" },
+    { id: 3, name: "Firoj Thapa", pin: "3333" },
+    { id: 4, name: "Jeewan Khatri", pin: "4444" },
+    { id: 5, name: "Nischal Kumal", pin: "5555" },
+    { id: 6, name: "Labish Gurung", pin: "6666" },
+    { id: 7, name: "Neema Lama", pin: "7777" }
+];
+
+const START_DATE = "2024-01-01T00:00:00";
+let currentUser = null;
+
+// Get current UK time
+function getUKDateTime() {
+    return new Date(
+        new Date().toLocaleString("en-US", { timeZone: "Europe/London" })
+    );
+}
+
+// Get date in YYYY-MM-DD format (UK time)
+function getUKDateString(date) {
+    return date.toLocaleDateString('en-CA', { timeZone: "Europe/London" });
+}
+
+// Calculate days since start (timezone safe)
+function getDaysSinceStart() {
+    const ukDate = getUKDateTime();
+    const startDate = new Date(START_DATE);
+    
+    // Set both dates to noon to avoid timezone/day boundary issues
+    const ukNoon = new Date(ukDate.getFullYear(), ukDate.getMonth(), ukDate.getDate(), 12, 0, 0, 0);
+    const startNoon = new Date(startDate.getFullYear(), startDate.getMonth(), startDate.getDate(), 12, 0, 0, 0);
+    
+    const diffTime = ukNoon - startNoon;
+    const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+    
+    return Math.max(0, diffDays);
+}
+
+// Get today's and tomorrow's cleaners
+function getCurrentCleaners() {
+    const daysSinceStart = getDaysSinceStart();
+    const todayIndex = daysSinceStart % people.length;
+    const tomorrowIndex = (todayIndex + 1) % people.length;
+    
+    return {
+        today: people[todayIndex],
+        tomorrow: people[tomorrowIndex],
+        todayIndex: todayIndex
+    };
+}
+
+// Check if current user is today's cleaner
+function isUserTodayCleaner() {
+    if (!currentUser) return false;
+    const cleaners = getCurrentCleaners();
+    return currentUser.id === cleaners.today.id;
+}
+
+// Initialize the schedule display
+function initializeSchedule() {
+    const cleaners = getCurrentCleaners();
+    const ukDate = getUKDateTime();
+    
+    document.getElementById('todayCleaner').textContent = cleaners.today.name;
+    document.getElementById('tomorrowCleaner').textContent = cleaners.tomorrow.name;
+    
+    // Show rotation info
+    const scheduleInfo = document.getElementById('scheduleInfo');
+    const daysSinceStart = getDaysSinceStart();
+    const rotationCount = Math.floor(daysSinceStart / people.length);
+    const dayInRotation = (daysSinceStart % people.length) + 1;
+    
+    scheduleInfo.innerHTML = `
+        Rotation ${rotationCount + 1} • Day ${dayInRotation} of ${people.length}<br>
+        Next rotation in ${people.length - dayInRotation} days
+    `;
+    
+    // Load today's photo if exists
+    loadTodayPhoto();
+    
+    // Load history
+    loadCleaningHistory();
+    
+    // Clean up old photos
+    cleanupOldPhotos();
+    
+    // Update upload section based on login status
+    updateUploadSection();
+}
+
+// Load today's photo from localStorage
+function loadTodayPhoto() {
+    const ukDate = getUKDateTime();
+    const dateKey = getUKDateString(ukDate);
+    const photoKey = `photo_${dateKey}`;
+    const photoData = localStorage.getItem(photoKey);
+    
+    // Display today's photo in history section
+    const todayItem = document.querySelector('.history-item:first-child');
+    if (todayItem && photoData) {
+        todayItem.querySelector('.history-status').className = 'history-status status-completed';
+        todayItem.querySelector('.history-status').textContent = '✓ Completed';
+    }
+}
+
+// Load cleaning history (last 7 days)
+function loadCleaningHistory() {
+    const historyList = document.getElementById('historyList');
+    historyList.innerHTML = '';
+    
+    const ukDate = getUKDateTime();
+    const todayStr = getUKDateString(ukDate);
+    
+    // Get history for last 7 days
+    for (let i = 6; i >= 0; i--) {
+        const date = new Date(ukDate);
+        date.setDate(date.getDate() - i);
+        const dateStr = getUKDateString(date);
+        
+        // Calculate cleaner for this day
+        const startDate = new Date(START_DATE);
+        const dateNoon = new Date(date.getFullYear(), date.getMonth(), date.getDate(), 12, 0, 0, 0);
+        const startNoon = new Date(startDate.getFullYear(), startDate.getMonth(), startDate.getDate(), 12, 0, 0, 0);
+        const diffDays = Math.floor((dateNoon - startNoon) / (1000 * 60 * 60 * 24));
+        
+        if (diffDays >= 0) {
+            const cleanerIndex = diffDays % people.length;
+            const cleaner = people[cleanerIndex];
+            
+            // Check if photo exists
+            const photoKey = `photo_${dateStr}`;
+            const hasPhoto = localStorage.getItem(photoKey) !== null;
+            
+            const listItem = document.createElement('li');
+            listItem.className = 'history-item';
+            
+            const isToday = dateStr === todayStr;
+            
+            listItem.innerHTML = `
+                <div>
+                    <span class="history-date">${isToday ? 'Today' : date.toLocaleDateString('en-GB', { weekday: 'short', month: 'short', day: 'numeric' })}</span>
+                    <span class="history-cleaner"> • ${cleaner.name}</span>
+                </div>
+                <div class="history-status ${hasPhoto ? 'status-completed' : 'status-pending'}">
+                    ${hasPhoto ? '✓ Completed' : 'Pending'}
+                </div>
+            `;
+            
+            historyList.appendChild(listItem);
+        }
+    }
+    
+    // After loading history, show today's uploaded photo if exists
+    showTodayPhoto();
+}
+
+// Show today's uploaded photo
+function showTodayPhoto() {
+    const ukDate = getUKDateTime();
+    const dateKey = getUKDateString(ukDate);
+    const photoKey = `photo_${dateKey}`;
+    const photoData = localStorage.getItem(photoKey);
+    
+    const uploadSection = document.getElementById('uploadSection');
+    
+    if (photoData) {
+        const data = JSON.parse(photoData);
+        const uploadTime = new Date(data.timestamp).toLocaleString('en-GB', {timeZone: 'Europe/London'});
+        
+        uploadSection.innerHTML = `
+            <div class="status-message success">
+                ✅ Cleaning proof uploaded by ${data.uploader} at ${uploadTime}
+            </div>
+            <img src="${data.image}" class="photo-preview" alt="Today's cleaning proof">
+            <p style="text-align: center; color: #666; font-size: 0.9rem;">
+                Photo uploaded by: ${data.uploader}
+            </p>
+        `;
+    }
+}
+
+// Clean up photos older than 7 days
+function cleanupOldPhotos() {
+    const ukDate = getUKDateTime();
+    const sevenDaysAgo = new Date(ukDate);
+    sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
+    
+    const keysToRemove = [];
+    
+    // Find old photo keys
+    for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        if (key.startsWith('photo_')) {
+            const dateStr = key.replace('photo_', '');
+            const photoDate = new Date(dateStr + 'T12:00:00');
+            
+            if (photoDate < sevenDaysAgo) {
+                keysToRemove.push(key);
+            }
+        }
+    }
+    
+    // Remove old photos
+    keysToRemove.forEach(key => {
+        localStorage.removeItem(key);
+    });
+}
+
+// Update upload section based on login status
+function updateUploadSection() {
+    const uploadSection = document.getElementById('uploadSection');
+    const cleaners = getCurrentCleaners();
+    
+    if (currentUser) {
+        // User is logged in
+        if (isUserTodayCleaner()) {
+            // User is today's cleaner - show upload interface
+            uploadSection.innerHTML = `
+                <div id="uploadArea" class="upload-area">
+                    <p>Hello ${currentUser.name}! You are today's cleaner.</p>
+                    <p>Drag & drop a photo here or click to upload proof</p>
+                    <input type="file" id="photoInput" accept="image/*" hidden>
+                    <button id="uploadBtn" class="upload-btn" onclick="triggerFileInput()">Choose Photo</button>
+                </div>
+                <div id="uploadStatus"></div>
+                <div id="photoPreviewContainer"></div>
+            `;
+            
+            // Setup drag and drop for upload area
+            setupDragAndDrop();
+        } else {
+            // User is logged in but not today's cleaner
+            uploadSection.innerHTML = `
+                <div class="status-message warning">
+                    ⚠️ You are logged in as ${currentUser.name}, but today's cleaner is ${cleaners.today.name}.<br>
+                    Only ${cleaners.today.name} can upload today's cleaning proof.
+                </div>
+                <div id="photoPreviewContainer"></div>
+            `;
+        }
+    } else {
+        // No user logged in
+        uploadSection.innerHTML = `
+            <div class="login-required">
+                <p>🔒 Login required to upload photos</p>
+                <p>Only today's cleaner (${cleaners.today.name}) can upload cleaning proof.</p>
+                <p>You can view uploaded photos without login.</p>
+                <button onclick="showLoginModal()">Login to Upload</button>
+            </div>
+            <div id="photoPreviewContainer"></div>
+        `;
+    }
+    
+    // Show today's photo if it exists
+    showTodayPhoto();
+}
+
+// Handle photo upload
+function handlePhotoUpload(file) {
+    if (!file || !file.type.startsWith('image/')) {
+        alert('Please select a valid image file.');
+        return;
+    }
+    
+    // Check file size (limit to 5MB)
+    if (file.size > 5 * 1024 * 1024) {
+        alert('Image size should be less than 5MB.');
+        return;
+    }
+    
+    // Verify user is today's cleaner
+    if (!isUserTodayCleaner()) {
+        alert('Only today\'s cleaner can upload photos. Please logout and login as today\'s cleaner.');
+        return;
+    }
+    
+    const reader = new FileReader();
+    
+    reader.onload = function(e) {
+        const ukDate = getUKDateTime();
+        const dateKey = getUKDateString(ukDate);
+        const photoKey = `photo_${dateKey}`;
+        
+        const photoData = {
+            image: e.target.result,
+            timestamp: new Date().toISOString(),
+            uploader: currentUser.name,
+            uploaderId: currentUser.id,
+            date: dateKey
+        };
+        
+        // Save to localStorage
+        localStorage.setItem(photoKey, JSON.stringify(photoData));
+        
+        // Update UI
+        loadCleaningHistory();
+        updateUploadSection();
+        
+        // Show success message
+        const uploadStatus = document.getElementById('uploadStatus');
+        if (uploadStatus) {
+            uploadStatus.innerHTML = `<div class="status-message success">✅ Cleaning proof uploaded successfully!</div>`;
+        }
+        
+        // Reset file input
+        const fileInput = document.getElementById('photoInput');
+        if (fileInput) fileInput.value = '';
+    };
+    
+    reader.onerror = function() {
+        alert('Error reading the file. Please try again.');
+    };
+    
+    reader.readAsDataURL(file);
+}
+
+// Setup drag and drop
+function setupDragAndDrop() {
+    const uploadArea = document.getElementById('uploadArea');
+    const fileInput = document.getElementById('photoInput');
+    
+    if (!uploadArea || !fileInput) return;
+    
+    uploadArea.addEventListener('click', () => {
+        fileInput.click();
+    });
+    
+    uploadArea.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        uploadArea.classList.add('dragover');
+    });
+    
+    uploadArea.addEventListener('dragleave', () => {
+        uploadArea.classList.remove('dragover');
+    });
+    
+    uploadArea.addEventListener('drop', (e) => {
+        e.preventDefault();
+        uploadArea.classList.remove('dragover');
+        
+        if (e.dataTransfer.files.length) {
+            handlePhotoUpload(e.dataTransfer.files[0]);
+        }
+    });
+    
+    // Handle file input change
+    fileInput.addEventListener('change', (e) => {
+        if (e.target.files.length) {
+            handlePhotoUpload(e.target.files[0]);
+        }
+    });
+}
+
+// Trigger file input click
+function triggerFileInput() {
+    const fileInput = document.getElementById('photoInput');
+    if (fileInput) fileInput.click();
+}
+
+// Clear all photos from localStorage
+function clearAllPhotos() {
+    if (confirm('Are you sure you want to delete ALL uploaded photos? This cannot be undone.')) {
+        const keysToRemove = [];
+        
+        for (let i = 0; i < localStorage.length; i++) {
+            const key = localStorage.key(i);
+            if (key.startsWith('photo_')) {
+                keysToRemove.push(key);
+            }
+        }
+        
+        keysToRemove.forEach(key => localStorage.removeItem(key));
+        
+        // Reload UI
+        loadCleaningHistory();
+        updateUploadSection();
+        
+        alert(`Deleted ${keysToRemove.length} photos.`);
+    }
+}
+
+// Login functions
+function populateUserSelect() {
+    const userSelect = document.getElementById('userSelect');
+    userSelect.innerHTML = '<option value="">-- Choose your name --</option>';
+    
+    people.forEach(person => {
+        const option = document.createElement('option');
+        option.value = person.id;
+        option.textContent = person.name;
+        userSelect.appendChild(option);
+    });
+}
+
+function showLoginModal() {
+    const modal = document.getElementById('loginModal');
+    const pinInput = document.getElementById('pinInput');
+    const errorMsg = document.getElementById('loginError');
+    
+    populateUserSelect();
+    pinInput.value = '';
+    errorMsg.style.display = 'none';
+    modal.style.display = 'flex';
+    
+    // Focus on PIN input
+    setTimeout(() => {
+        pinInput.focus();
+    }, 100);
+}
+
+function hideLoginModal() {
+    document.getElementById('loginModal').style.display = 'none';
+}
+
+function login() {
+    const userSelect = document.getElementById('userSelect');
+    const pinInput = document.getElementById('pinInput');
+    const errorMsg = document.getElementById('loginError');
+    
+    const userId = parseInt(userSelect.value);
+    const pin = pinInput.value;
+    
+    if (!userId || !pin) {
+        errorMsg.textContent = 'Please select your name and enter PIN';
+        errorMsg.style.display = 'block';
+        return;
+    }
+    
+    const user = people.find(p => p.id === userId);
+    
+    if (user && user.pin === pin) {
+        // Successful login
+        currentUser = user;
+        localStorage.setItem('loggedInUser', JSON.stringify(user));
+        
+        // Update UI
+        document.getElementById('userInfo').style.display = 'block';
+        document.getElementById('loggedInUserName').textContent = user.name;
+        
+        // Hide modal and update upload section
+        hideLoginModal();
+        updateUploadSection();
+    } else {
+        // Failed login
+        errorMsg.textContent = 'Incorrect PIN. Please try again.';
+        errorMsg.style.display = 'block';
+        pinInput.value = '';
+        pinInput.focus();
+    }
+}
+
+function logout() {
+    currentUser = null;
+    localStorage.removeItem('loggedInUser');
+    
+    // Update UI
+    document.getElementById('userInfo').style.display = 'none';
+    updateUploadSection();
+}
+
+// Check for saved login on page load
+function checkSavedLogin() {
+    const savedUser = localStorage.getItem('loggedInUser');
+    if (savedUser) {
+        try {
+            currentUser = JSON.parse(savedUser);
+            document.getElementById('userInfo').style.display = 'block';
+            document.getElementById('loggedInUserName').textContent = currentUser.name;
+        } catch (e) {
+            // Invalid saved data, clear it
+            localStorage.removeItem('loggedInUser');
+        }
+    }
+}
+
+// Initialize everything when page loads
+document.addEventListener('DOMContentLoaded', function() {
+    checkSavedLogin();
+    initializeSchedule();
+    
+    // Auto-refresh at midnight UK time
+    const ukDate = getUKDateTime();
+    const msUntilMidnight = (24 * 60 * 60 * 1000) - 
+                           (ukDate.getHours() * 60 * 60 * 1000 + 
+                            ukDate.getMinutes() * 60 * 1000 + 
+                            ukDate.getSeconds() * 1000 + 
+                            ukDate.getMilliseconds());
+    
+    setTimeout(() => {
+        location.reload();
+    }, msUntilMidnight + 1000);
+});
+</script>
+</body>
+</html>
